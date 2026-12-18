@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>گزارش Audit فنی — پروژه Pack Polymer | نقشه راه و دفترچه یادداشت</title>
+<style>
+  :root{
+    --bg:#070b14; --bg2:#0b1220; --surface:#0f172a; --surface2:#151d2b;
+    --tx:#dbe2ef; --tx2:#94a3b8; --line:#1e2a3f;
+    --teal:#2dd4bf; --indigo:#6366f1; --sky:#38bdf8; --violet:#a78bfa;
+    --ok:#34d399; --warn:#f59e0b; --danger:#fb7185; --amber:#facc15;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:
+      radial-gradient(1100px 500px at 90% -10%, rgba(99,102,241,.16), transparent 60%),
+      radial-gradient(900px 420px at -10% 10%, rgba(45,212,191,.12), transparent 55%),
+      var(--bg);
+    color:var(--tx);
+    font-family:'Vazirmatn','IRANSans','IRANSansX',Tahoma,system-ui,sans-serif;
+    line-height:2;
+    min-height:100vh;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 90px}
+
+  /* ---- Header ---- */
+  header.hero{
+    background:linear-gradient(135deg, rgba(99,102,241,.18), rgba(45,212,191,.10));
+    border:1px solid var(--line); border-radius:22px; padding:30px 28px; margin-bottom:26px;
+  }
+  .hero .brandrow{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .logo{width:58px;height:58px;flex:0 0 auto}
+  .hero h1{font-size:1.55rem;line-height:1.7}
+  .hero .sub{color:var(--tx2);margin-top:8px;font-size:.95rem}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chip{background:rgba(56,189,248,.10);border:1px solid rgba(56,189,248,.30);color:#bfe6ff;
+    padding:3px 12px;border-radius:999px;font-size:.8rem}
+  .chip.t{background:rgba(45,212,191,.10);border-color:rgba(45,212,191,.32);color:#b8f3ec}
+  .chip.v{background:rgba(167,139,250,.10);border-color:rgba(167,139,250,.32);color:#ddd3ff}
+  .chip.w{background:rgba(250,204,21,.10);border-color:rgba(250,204,21,.32);color:#fdf0b2}
+
+  /* ---- KPI cards ---- */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0 8px}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 14px;text-align:center}
+  .kpi b{display:block;font-size:1.55rem;background:linear-gradient(135deg,var(--teal),var(--sky));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .kpi span{color:var(--tx2);font-size:.82rem}
+
+  /* ---- Nav ---- */
+  nav.toc{
+    position:sticky;top:12px;z-index:30;
+    background:rgba(11,18,32,.92);backdrop-filter:blur(8px);
+    border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:18px 0 26px;
+    display:flex;flex-wrap:wrap;gap:6px
+  }
+  nav.toc a{color:var(--tx2);text-decoration:none;font-size:.8rem;padding:5px 11px;border-radius:9px;white-space:nowrap}
+  nav.toc a:hover{background:rgba(56,189,248,.14);color:#dff3ff}
+
+  /* ---- Sections ---- */
+  section{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:26px 26px 22px;margin-bottom:22px}
+  section h2{font-size:1.22rem;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  section h2 .no{
+    display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;border-radius:11px;
+    background:linear-gradient(135deg,var(--indigo),var(--teal));color:#fff;font-size:.95rem;flex:0 0 auto
+  }
+  section h3{font-size:1.02rem;margin:18px 0 8px;color:#cfe0f5}
+  .lead{color:var(--tx2);font-size:.92rem;margin-bottom:14px}
+  p{margin:8px 0}
+  ul,ol{padding-inline-start:22px;margin:8px 0}
+  li{margin:5px 0}
+  li::marker{color:var(--teal)}
+  code{background:var(--surface2);border:1px solid var(--line);border-radius:7px;
+    padding:1px 8px;font-size:.82rem;direction:ltr;display:inline-block;
+    font-family:ui-monospace,'Cascadia Code',Consolas,monospace;color:#a5e8e0}
+  .muted{color:var(--tx2);font-size:.88rem}
+
+  /* ---- Tables ---- */
+  .tbl-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;margin:12px 0}
+  table{width:100%;border-collapse:collapse;min-width:640px;font-size:.86rem}
+  th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--surface2);color:#cfe0f5;font-weight:600;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:rgba(56,189,248,.05)}
+  .badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.74rem;white-space:nowrap}
+  .b-indigo{background:rgba(99,102,241,.16);color:#c3c8ff}
+  .b-teal{background:rgba(45,212,191,.16);color:#9df0e6}
+  .b-amber{background:rgba(250,204,21,.14);color:#f8e58d}
+  .b-pink{background:rgba(244,114,182,.14);color:#f9c2da}
+  .b-danger{background:rgba(251,113,133,.15);color:#fdb4c1}
+  .b-ok{background:rgba(52,211,153,.15);color:#a4f2d7}
+
+  /* ---- Architecture boxes ---- */
+  .arch{display:grid;gap:12px;margin:14px 0}
+  .arch .layer{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--surface2)}
+  .arch .layer h4{font-size:.98rem;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .dot{width:11px;height:11px;border-radius:50%;display:inline-block}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;color:var(--tx2);font-size:.82rem}
+  .flow .box{background:rgba(56,189,248,.10);border:1px solid rgba(56,189,248,.30);border-radius:10px;padding:5px 12px;color:#c5e8ff}
+  .flow .arr{color:var(--teal);font-size:1rem}
+
+  /* ---- Callouts ---- */
+  .callout{border-radius:14px;padding:14px 18px;margin:14px 0;font-size:.9rem;border:1px solid}
+  .c-info{background:rgba(56,189,248,.09);border-color:rgba(56,189,248,.32)}
+  .c-warn{background:rgba(250,204,21,.08);border-color:rgba(250,204,21,.32)}
+  .c-danger{background:rgba(251,113,133,.09);border-color:rgba(251,113,133,.34)}
+  .c-ok{background:rgba(52,211,153,.09);border-color:rgba(52,211,153,.32)}
+  .callout b.hd{display:block;margin-bottom:4px}
+
+  /* ---- Feature grid ---- */
+  .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0}
+  .fcard{background:var(--surface2);border:1px solid var(--line);border-radius:15px;padding:15px 16px}
+  .fcard h4{font-size:.93rem;color:#cfe9ff;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .fcard ul{font-size:.85rem;padding-inline-start:18px;color:var(--tx2)}
+  .fcard li{margin:3px 0}
+  .ic{width:19px;height:19px;stroke:var(--teal);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+
+  /* ---- Two column ---- */
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:760px){.cols{grid-template-columns:1fr} nav.toc{position:static}}
+
+  /* ---- Progress bars ---- */
+  .bar{height:9px;border-radius:99px;background:var(--surface2);overflow:hidden;margin:6px 0 2px}
+  .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--sky))}
+  .bar.i i{background:linear-gradient(90deg,var(--indigo),var(--violet))}
+  .bar.w i{background:linear-gradient(90deg,var(--warn),var(--amber))}
+
+  /* ---- Score ---- */
+  .score{display:flex;align-items:center;gap:12px;margin:8px 0}
+  .score .ring{
+    width:74px;height:74px;border-radius:50%;flex:0 0 auto;
+    background:conic-gradient(var(--teal) 0% 92%, var(--surface2) 92% 100%);
+    display:flex;align-items:center;justify-content:center
+  }
+  .score .ring .in{width:58px;height:58px;border-radius:50%;background:var(--surface);
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.02rem;color:var(--teal)}
+
+  footer{color:var(--tx2);text-align:center;font-size:.82rem;padding:26px 10px 10px}
+  ::selection{background:rgba(45,212,191,.35)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="brandrow">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#6366f1"/>
+      </linearGradient></defs>
+      <rect width="64" height="64" rx="16" fill="#0b1222"/>
+      <path d="M20 40V24h9a6 6 0 0 1 0 12h-3l8 8" stroke="url(#g)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <circle cx="45" cy="45" r="4" fill="#2dd4bf"/>
+    </svg>
+    <div>
+      <h1>گزارش Audit و شناخت کامل پروژه<br>پک پلیمر (Pack Polymer)</h1>
+      <div class="sub">بازارگاه B2B و فروشگاه B2C مواد اولیه پلیمری و سیلیکونی — نقشه راه تعاملی + دفترچه یادداشت Obsidian-Like</div>
+    </div>
+  </div>
+  <div class="chips">
+    <span class="chip t">فایل مورد بررسی: packpolymer-marketplace-roadmap-v1.0.2.html</span>
+    <span class="chip">Single HTML · بدون وابستگی خارجی</span>
+    <span class="chip v">APP Version 1.3.0 · Content 2.0</span>
+    <span class="chip w">تاریخ Audit: ۲۰۲۶/۱۰/۱۸</span>
+    <span class="chip">زبان رابط: فارسی · RTL · تم تیره</span>
+  </div>
+</header>
+
+<div class="kpis">
+  <div class="kpi"><b>۹۱۵</b><span>کیلوبایت حجم فایل</span></div>
+  <div class="kpi"><b>۹٬۴۰۴</b><span>خط کد (HTML/CSS/JS)</span></div>
+  <div class="kpi"><b>۱۳</b><span>فاز (۱۲ فاز + پیوست‌ها)</span></div>
+  <div class="kpi"><b>۱۲۲</b><span>مرحله اجرایی</span></div>
+  <div class="kpi"><b>۷۴۸</b><span>زیرمرحله قابل تیک</span></div>
+  <div class="kpi"><b>۰</b><span>وابستگی خارجی (CDN)</span></div>
+</div>
+
+<nav class="toc" aria-label="فهرست گزارش">
+  <a href="#s1">۱ · خلاصه مدیریتی</a>
+  <a href="#s2">۲ · مشخصات فنی فایل</a>
+  <a href="#s3">۳ · معماری نرم‌افزار</a>
+  <a href="#s4">۴ · درک کسب‌وکار پک پلیمر</a>
+  <a href="#s5">۵ · نقشه راه ۱۳ فاز</a>
+  <a href="#s6">۶ · موتور برنامه</a>
+  <a href="#s7">۷ · دفترچه Obsidian-Like</a>
+  <a href="#s8">۸ · مدل داده و ذخیره‌سازی</a>
+  <a href="#s9">۹ · یافته‌ها و ناهنجاری‌ها</a>
+  <a href="#s10">۱۰ · ارزیابی کیفی</a>
+  <a href="#s11">۱۱ · جمع‌بندی و گام بعد</a>
+</nav>
+
+<!-- ================= 1 ================= -->
+<section id="s1">
+  <h2><span class="no">۱</span> خلاصه مدیریتی (Executive Summary)</h2>
+  <p class="lead">آنچه در یک نگاه باید درباره این پروژه بدانید.</p>
+  <p>
+    فایل <code>packpolymer-marketplace-roadmap-v1.0.2.html</code> یک <b>اپلیکیشن تک‌فایلی (Single HTML)</b> و کاملاً آفلاین است
+    که برای مدیریت پروژه <b>«پک پلیمر»</b> ساخته شده است. این پروژه قرار است با وردپرس + ووکامرس + قالب Woodmart + المنتور + Dokan Pro،
+    یک <b>بازارگاه چندفروشنده (B2B)</b> در کنار <b>فروشگاه مستقیم (B2C)</b> برای مواد اولیه پلیمری و سیلیکونی راه‌اندازی کند.
+  </p>
+  <p>
+    این فایل دو نقش هم‌زمان دارد: <b>(الف)</b> یک «نقشه راه تعاملی» شامل ۱۳ فاز، ۱۲۲ مرحله و ۷۴۸ زیرمرحلهٔ قابل تیک با یادداشت،
+    فیلتر، جست‌وجو، نشان‌گذاری (آرشیو/بررسی) و خروجی گزارش Markdown؛ و <b>(ب)</b> یک «دفترچه یادداشت چندسندی» شبیه Obsidian
+    با ویرایشگر Markdown، پیش‌نمایش زنده، Split View، فولدر/تگ/دسته‌بندی و پیوست رسانه‌ای.
+  </p>
+  <div class="callout c-ok">
+    <b class="hd">✅ جمع‌بندی Audit</b>
+    این فایل از نظر معماری تمیز، بدون وابستگی، با ذخیره‌سازی چندلایه (localStorage + IndexedDB + فایل کناری JSON + خروجی/ورودی) و
+    کیفیت محتوایی بسیار بالا (نکات تجربی صنعت پلیمر ایران، الزامات مالی/حقوقی، ملاحظات درگاه پرداخت داخلی) است.
+    تنها موارد قابل بهبود، در بخش «یافته‌ها» (بخش ۹) آمده است؛ هیچ‌کدام بحرانی نیستند.
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section id="s2">
+  <h2><span class="no">۲</span> مشخصات فنی فایل</h2>
+  <div class="tbl-scroll">
+    <table>
+      <tr><th>ویژگی</th><th>مقدار</th><th>توضیح</th></tr>
+      <tr><td>نام فایل</td><td><code>packpolymer-marketplace-roadmap-v1.0.2.html</code></td><td>فایل پیوست‌شده توسط کاربر</td></tr>
+      <tr><td>حجم</td><td>۹۱۵,۱۱۳ بایت (~۸۹۴ KB)</td><td>عمدتاً فونت وزیر (base64 woff2) + CSS + JS</td></tr>
+      <tr><td>تعداد خطوط</td><td>۹,۴۰۴ خط</td><td>در یک فایل واحد</td></tr>
+      <tr><td>نسخه اپ (meta / کد)</td><td><code>1.3.0</code></td><td><code>&lt;meta name="version"&gt;</code> و <code>APP_VERSION</code></td></tr>
+      <tr><td>نسخه محتوا</td><td><code>CONTENT_VERSION = 2.0</code></td><td>برای تشخیص به‌روزرسانی محتوای پیش‌فرض (بنر stale)</td></tr>
+      <tr><td>کلید ذخیره‌سازی</td><td><code>packpolymer-marketplace-roadmap-v2</code></td><td>localStorage + کلیدهای فرعی IndexedDB</td></tr>
+      <tr><td>زبان / جهت</td><td><code>lang="fa" dir="rtl"</code></td><td>رابط کاملاً فارسی و راست‌چین؛ متن‌ها قابلیت LTR/Auto دارند</td></tr>
+      <tr><td>تم</td><td>تیره (Dark) — <code>#070b14</code></td><td>ثابت روی dark با <code>theme-dark</code> روی body</td></tr>
+      <tr><td>فونت</td><td>Vazir (woff2 توکار base64)</td><td>بدون درخواست شبکه‌ای</td></tr>
+      <tr><td>وابستگی خارجی</td><td>ندارد</td><td>هیچ CDN / فونت / کتابخانه جاوااسکریپتی خارجی وجود ندارد</td></tr>
+      <tr><td>سازگاری</td><td>مرورگرهای مدرن</td><td>استفاده از IndexedDB، File System Access API (اختیاری با fallback)، IntersectionObserver</td></tr>
+    </table>
+  </div>
+
+  <h3>تفکیک ساختار فایل</h3>
+  <div class="tbl-scroll">
+    <table>
+      <tr><th>بازه خطوط</th><th>بخش</th><th>محتوا</th></tr>
+      <tr><td>۱ – ۱۱</td><td>Head / متا</td><td>عنوان، توضیحات، favicon توکار SVG، متاورژن‌ها</td></tr>
+      <tr><td>۱۲</td><td>Style</td><td>فونت وزیر + کل CSS برنامه (تیره، RTL، ریسپانسیو، چاپ)</td></tr>
+      <tr><td>۲۵۰۷ – ۲۵۹۷</td><td>Body</td><td>کتابخانه ~۵۵ آیکون SVG داخلی، <code>#app</code> (SPA)، دکمه‌ها، toast</td></tr>
+      <tr><td>۲۵۹۸ – ۴۵۹۹</td><td>اسکریپت ۱ — مغز محتوایی</td><td><code>PLAN_META</code> + <code>PLAN_PARTS</code> (۱۳ فاز، ۱۲۲ مرحله، ۷۴۸ زیرمرحله)</td></tr>
+      <tr><td>۴۶۰۰ – ۹۴۰۲</td><td>اسکریپت ۲ — موتور برنامه</td><td>state، رندر، ذخیره‌سازی، دفترچه، گزارش‌ها، میان‌برها (~۴,۸۰۰ خط)</td></tr>
+      <tr><td>۹۴۰۳</td><td class="b-danger">اسکریپت ناخواسته</td><td>اسکریپت Cloudflare (باقی‌مانده ذخیره صفحه) — <b>قابل حذف</b> (بخش ۹)</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section id="s3">
+  <h2><span class="no">۳</span> معماری نرم‌افزار</h2>
+  <p class="lead">یک اپ SPA تک‌فایلی با سه لایه مجزا و قابل نگهداری:</p>
+
+  <div class="arch">
+    <div class="layer">
+      <h4><span class="dot" style="background:var(--violet)"></span> لایه ۱ — هویت و استک (<code>PLAN_META</code>)</h4>
+      <div class="muted">برند «Packpolymer — پک پلیمر»، شعار (بازارگاه B2B + فروشگاه B2C مواد اولیه پلیمری و سیلیکونی) و فهرست ۱۶ ابزار استک
+        برای فیلتر سایدبار: Dokan Pro، Woodmart، Elementor، WooCommerce، Rank Math Pro، Wordfence، Duplicator، UpdraftPlus،
+        B2BKing، Flexible Quantity، Bulk Edit، FluentCRM، Fluent Forms، Easy WP MCP، MCP، RAG.</div>
+    </div>
+    <div class="layer">
+      <h4><span class="dot" style="background:var(--teal)"></span> لایه ۲ — مغز محتوایی (<code>PLAN_PARTS</code>)</h4>
+      <div class="muted">آرایه‌ای از «فاز»ها با ساختار یکنواخت:
+        <code>{ id, icon, title, goal, dod, steps:[ { id, title, meta, tip, stack, subs:[…] } ] }</code>
+        — هر فاز «هدف» و «شرط اتمام (DoD)» دارد؛ هر مرحله «زمان/مسئول» (meta)، «نکته تجربی» (tip)، «برچسب ابزار» (stack) و زیرمرحله‌های قابل تیک.
+        افزودن فاز/مرحله جدید فقط با ویرایش همین بلوک ممکن است (طبق راهنمای داخلی خود اپ).</div>
+    </div>
+    <div class="layer">
+      <h4><span class="dot" style="background:var(--sky)"></span> لایه ۳ — موتور برنامه (IIFE مستقل)</h4>
+      <div class="muted">مدیریت وضعیت (state)، رندر DOM با innerHTML، جست‌وجوی نرمال‌شده فارسی (نگاشت ارقام فارسی/عربی)،
+        ذخیره‌سازی چندلایه، دفترچه Markdown، خروجی‌های JSON/MD/ZIP، گزارش‌ها، میان‌برهای صفحه‌کلید، deep-link و اسکرول‌اسپای.</div>
+    </div>
+  </div>
+
+  <h3>جریان داده</h3>
+  <div class="flow">
+    <span class="box">PLAN_PARTS (محتوای پیش‌فرض)</span><span class="arr">←</span>
+    <span class="box">normalizePhase</span><span class="arr">←</span>
+    <span class="box">state (checks / notes / marks / nbNotes)</span><span class="arr">←</span>
+    <span class="box">render()</span><span class="arr">←</span>
+    <span class="box">DOM</span>
+  </div>
+  <div class="flow">
+    <span class="box">localStorage</span><span class="arr">↔</span>
+    <span class="box">IndexedDB (پیوست‌ها + handle)</span><span class="arr">↔</span>
+    <span class="box">فایل کناری answers-roadmap.json</span><span class="arr">↔</span>
+    <span class="box">خروجی/ورودی JSON · MD · ZIP</span>
+  </div>
+
+  <div class="callout c-info">
+    <b class="hd">ℹ️ الگوی طراحی</b>
+    کل اپ در یک IIFE با <code>'use strict'</code> محصور شده، هیچ وابستگی سراسری‌ای به بیرون ندارد،
+    و چرخه حیاتش از <code>DOMContentLoaded</code> با تابع <code>boot()</code> شروع می‌شود (به‌همراه <code>bootStores()</code> ناهمزمان برای بازیابی پاسخ‌ها).
+  </div>
+</section>
+
+<!-- ================= 4 ================= -->
+<section id="s4">
+  <h2><span class="no">۴</span> درک کسب‌وکار «پک پلیمر»</h2>
+  <p class="lead">آنچه از محتوای نقشه راه درباره خودِ پروژه فهمیده می‌شود:</p>
+
+  <div class="cols">
+    <div class="fcard">
+      <h4><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg> مدل کسب‌وکار</h4>
+      <ul>
+        <li>مدل <b>هیبریدی</b>: بازارگاه چندفروشنده (Dokan) + فروش مستقیم ادمین روی یک صفحه محصول</li>
+        <li>دو بازار موازی: <b>B2C</b> (کیسه‌های ۱ تا ۵ کیلو، سیلیکون قالب‌گیری، چسب) و <b>B2B</b> (پالت، تنی، قرارداد فصلی)</li>
+        <li>سه لایه مشتری: مصرف‌کننده نهایی، کارگاه/تولیدی، کارخانه و توزیع‌کننده استانی</li>
+        <li>جریان درآمد: کمیسیون دسته‌ای، اشتراک فروشنده، کرایه حمل، خدمات فنی/مشاوره گرید، تبلیغات فروشنده، فروش نمونه</li>
+      </ul>
+    </div>
+    <div class="fcard">
+      <h4><svg class="ic" viewBox="0 0 24 24"><path d="M3 4h2.5l2.2 10.5h9.8l2-7.5H6"/><circle cx="9.5" cy="19" r="1.5"/><circle cx="17.5" cy="19" r="1.5"/></svg> محصولات و دامنه</h4>
+      <ul>
+        <li>مواد اولیه پلیمری: گرانول، مستر بچ، افزودنی‌ها</li>
+        <li>سیلیکون (قالب‌گیری)، چسب و ملزومات</li>
+        <li>داده فنی محصولات: MFI/MVR، Density، Hardness (Shore A/D)، Viscosity، Catalyst ratio، Cure Time</li>
+        <li>فایل‌های TDS، MSDS، COA به‌عنوان دارایی‌های محتوایی/فنی</li>
+      </ul>
+    </div>
+    <div class="fcard">
+      <h4><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></svg> استک فنی</h4>
+      <ul>
+        <li>فاز اول (خریداری‌شده): Woodmart + Woodmart Core، Elementor Pro، WooCommerce، Dokan Pro، Rank Math Pro، Wordfence، Duplicator</li>
+        <li>فاز دوم (نیازمحور): B2BKing، Flexible Quantity، Bulk Edit، UpdraftPlus Premium، FluentCRM + Fluent Forms</li>
+        <li>لایه AI: Easy MCP AI (رایگان) + چت‌بات RAG فارسی + وکتور‌استور</li>
+      </ul>
+    </div>
+    <div class="fcard">
+      <h4><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5Z"/><path d="M3.5 13.2 12 18l8.5-4.8"/></svg> ملاحظات بومی ایران</h4>
+      <ul>
+        <li>نبود Split Payment بین‌المللی ⟵ تسویه دستی با فروشنده + «دفتر کل کیف پول فروشنده»</li>
+        <li>درگاه پرداخت ایرانی، OTP پیامکی، تاریخ شمسی، ریال/تومان، RTL کامل</li>
+        <li>حمل: EXW، باربری، پیک، کرایه پله‌ای چندفروشنده</li>
+        <li>محدودیت Google Maps در Geolocation فروشندگان</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 5 ================= -->
+<section id="s5">
+  <h2><span class="no">۵</span> نقشه راه — ۱۳ فاز (محتوای اصلی اپ)</h2>
+  <p class="lead">هر فاز دارای «هدف»، «شرط اتمام (DoD)» و مراحل دارای زمان‌بندی تقریبی و مسئول مشخص است.</p>
+
+  <div class="tbl-scroll">
+    <table>
+      <tr><th>ID</th><th>عنوان فاز</th><th>گام‌ها</th><th>تمرکز</th><th>سهم از مسیر</th></tr>
+      <tr><td><code>f0</code></td><td>فاز ۱ — استراتژی مارکت‌پلیس و برنامه کسب‌وکار</td><td>۷</td><td><span class="badge b-indigo">مدیریتی</span></td><td>سند تصمیم: کمیسیون، پرسونا، KPI، الزامات حقوقی</td></tr>
+      <tr><td><code>f1</code></td><td>فاز ۲ — زیرساخت، هاستینگ و نصب اکوسیستم</td><td>۸</td><td><span class="badge b-teal">فنی</span></td><td>سرور، وردپرس/‌WP-CLI، لایسنس، استیجینگ، بکاپ، فارسی‌سازی، امنیت</td></tr>
+      <tr><td><code>f2</code></td><td>فاز ۳ — راه‌اندازی و شخصی‌سازی قالب Woodmart</td><td>۱۰</td><td><span class="badge b-teal">ظاهر</span></td><td>هدر/مگامنو، تایپوگرافی وزیر، Product Builder، سواچ/فیلتر Ajax، Performance</td></tr>
+      <tr><td><code>f3</code></td><td>فاز ۴ — پیکربندی هسته WooCommerce</td><td>۷</td><td><span class="badge b-teal">فروشگاه</span></td><td>واحدها، مالیات/فاکتور، حمل چندفروشنده، درگاه ایرانی، OTP، مرجوعی</td></tr>
+      <tr><td><code>f4</code></td><td>فاز ۵ — Dokan Pro (هسته پروژه)</td><td>۱۳</td><td><span class="badge b-pink">بازارگاه</span></td><td>کمیسیون، اشتراک فروشنده، SPMV، RFQ، زیرسفارش، کیف پول، تسویه</td></tr>
+      <tr><td><code>f5</code></td><td>فاز ۶ — طراحی صفحات با Elementor + Woodmart</td><td>۱۲</td><td><span class="badge b-teal">ظاهر</span></td><td>سیستم طراحی، ۱۰ صفحه کلیدی، لندینگ صنایع، صفحات B2B، فرم‌ها</td></tr>
+      <tr><td><code>f6</code></td><td>فاز ۷ — داده محصول، کاتالوگ و تقویم محتوا</td><td>۸</td><td><span class="badge b-amber">محتوا</span></td><td>استاندارد داده، پایلوت ۳۰ SKU، CSV فروشندگان، تقویم ۹۰ روزه</td></tr>
+      <tr><td><code>f7</code></td><td>فاز ۸ — سئو با Rank Math SEO Pro</td><td>۹</td><td><span class="badge b-amber">سئو</span></td><td>الگوها، اسکیمای چندفروشنده، صفحات نازک، خوشه کلیدواژه، AEO/GEO</td></tr>
+      <tr><td><code>f8</code></td><td>فاز ۹ — پلاگین‌های B2B، داده و اتوماسیون فروش</td><td>۱۱</td><td><span class="badge b-indigo">کسب‌وکار</span></td><td>B2BKing، MOQ، Purchase Order، FluentCRM، اتوماسیون</td></tr>
+      <tr><td><code>f9</code></td><td>فاز ۱۰ — اتصال به هوش مصنوعی (MCP + RAG)</td><td>۱۱</td><td><span class="badge b-pink">AI</span></td><td>Easy WP MCP، حکمرانی ایجنت‌ها، پایپلاین RAG، چت‌بات فارسی</td></tr>
+      <tr><td><code>f10</code></td><td>فاز ۱۱ — تست، امنیت، کارایی و پایداری</td><td>۸</td><td><span class="badge b-teal">تضمین کیفیت</span></td><td>تست چندفروشنده، Wordfence، کش/CDN، مانیتورینگ</td></tr>
+      <tr><td><code>f11</code></td><td>فاز ۱۲ — راه‌اندازی، بهره‌برداری و رشد</td><td>۹</td><td><span class="badge b-ok">لانچ</span></td><td>چک‌لیست لانچ، جذب فروشنده، رشد GMV، بهبود مستمر</td></tr>
+      <tr><td><code>ap</code></td><td>پیوست‌ها — مراجع اجرایی (۹ پیوست)</td><td>۹</td><td><span class="badge b-amber">مرجع</span></td><td>استک/لایسنس، ماتریس Dokan، تداخل افزونه‌ها، استاندارد داده، آنبوردینگ فروشنده، SOP، پرامپت‌های AI، داشبورد KPI، ثبت ریسک</td></tr>
+    </table>
+  </div>
+
+  <h3>پراکندگی مراحل بر اساس برچسب استک</h3>
+  <p class="muted">هر مرحله می‌تواند یک «stack» داشته باشد که در فیلتر سایدبار و برجسته‌سازی متن استفاده می‌شود:</p>
+  <div>
+    <div class="muted">Dokan Pro — ۳۱ مرحله</div><div class="bar"><i style="width:100%"></i></div>
+    <div class="muted">Woodmart — ۱۰ مرحله</div><div class="bar i"><i style="width:32%"></i></div>
+    <div class="muted">WooCommerce — ۸ مرحله</div><div class="bar"><i style="width:26%"></i></div>
+    <div class="muted">Elementor — ۷ مرحله</div><div class="bar i"><i style="width:23%"></i></div>
+    <div class="muted">Rank Math Pro — ۶ مرحله</div><div class="bar w"><i style="width:19%"></i></div>
+    <div class="muted">B2BKing — ۴ · Easy WP MCP — ۳ · UpdraftPlus — ۳ · Flexible Quantity — ۲ · Wordfence — ۲ · FluentCRM/Fluent Forms/Duplicator/Bulk Edit — هرکدام ۱</div>
+    <div class="bar w"><i style="width:22%"></i></div>
+  </div>
+
+  <div class="callout c-info">
+    <b class="hd">ℹ️ کیفیت محتوایی</b>
+    هر ۱۲۲ مرحله دارای <b>tip</b> (نکته تجربی واقع‌گرایانه از بازار ایران) و <b>meta</b> (زمان تقریبی + مسئول) هستند؛
+    مثلاً تأکید بر «دفتر کل کیف پول فروشنده به‌دلیل نبود Stripe Connect»، «کمیسیون دسته‌ای منصفانه‌تر برای حاشیه متغیر پلیمر»،
+    یا «هیچ خروجی AI بدون بازبینی انسانی منتشر نمی‌شود». این سطح از جزئیات در ابزارهای مدیریت پروژه عمومی کم‌یاب است.
+  </div>
+</section>
+
+<!-- ================= 6 ================= -->
+<section id="s6">
+  <h2><span class="no">۶</span> موتور برنامه — قابلیت‌های نقشه راه</h2>
+  <div class="fgrid">
+    <div class="fcard">
+      <h4><svg class="ic" viewBox="0 0 24 24"><path d="M20 6.5 9.2 17.3 4 12.1"/></svg> مدیریت پیشرفت</h4>
+      <ul>
+        <li>تیک زدن زیرمرحله‌ها با درصد پیشرفت سه‌سطحه (فاز/مرحله/کل)</li>
+        <li>حالت‌های «انجام‌شده / جزئی / باقی‌مانده» با نوار پیشرفت</li>
+        <li>یادداشت مستقل برای Phase / Step / Sub-step با حالت Edit/Read</li>
+        <li>جهت متن یادداشت: Auto / RTL / LTR (به‌تفکیک هر یادداشت)</li>
+      </ul>
+    </div>
+    <div class="fcard">
+      <h4><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16.8 16.8"/></svg> جست‌وجو و فیلتر</h4>
+      <ul>
+        <li>جست‌وجوی فارسی نرمال‌شده (نگاشت ۰-۹ فارسی/عربی، حذف اعراب)</li>
+        <li>فیلتر استک ابزارها (مثلاً فقط Dokan Pro) با شمارنده</li>
+        <li>فیلتر نشان‌ها: «آرشیو‌شده» و «نیازمند بررسی» (چندانتخابی)</li>
+        <li>درخت فازها با جست‌وجوی داخل Drawer کناری</li>
+      </ul>
+    </div>
+    <div class="fcard">
+      <h4><svg class="ic" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> ویرایش محتوا</h4>
+      <ul>
+        <li>حالت «ویرایش» با contenteditable برای تغییر مستقیم عنوان‌ها</li>
+        <li>افزودن/حذف/جابه‌جایی فاز، مرحله، زیرمرحله با «محل درج» عددی</li>
+        <li>بازنشانی محتوای پیش‌فرض با حفظ تیک‌ها (بنر stale + CONTENT_VERSION)</li>
+        <li>بازگشت به بالا، هدر فشرده هنگام اسکرول، اسکرول‌اسپای</li>
+      </ul>
+    </div>
+    <div class="fcard">
+      <h4><svg class="ic" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg> خروجی‌ها و گزارش‌ها</h4>
+      <ul>
+        <li>گزارش Markdown در ۳ حالت: کامل / فقط انجام‌شده / فقط باقی‌مانده</li>
+        <li>خروجی JSON کامل + خروجی «فقط پاسخ‌ها» + کپی JSON</li>
+        <li>ورودی JSON برای انتقال نقشه راه بین دستگاه‌ها</li>
+        <li>چاپ (Print) و به‌اشتراک‌گذاری هر موجودیت با لینک عمیق (Hash)</li>
+      </ul>
+    </div>
+    <div class="fcard">
+      <h4><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M8 14h8"/></svg> میان‌برها و دسترس‌پذیری</h4>
+      <ul>
+        <li><code>/</code> جست‌وجو · <code>Ctrl+Shift+.</code> خروجی JSON · <code>Ctrl+Shift+;</code> یادداشت جدید</li>
+        <li>نقش‌ها و برچسب‌های ARIA، focus management در Drawer/مدال</li>
+        <li>تایید درون‌خطی برای عملیات حذفی/خطرناک (پاکسازی، بازنشانی)</li>
+      </ul>
+    </div>
+    <div class="fcard">
+      <h4><svg class="ic" viewBox="0 0 24 24"><rect x="2.5" y="4" width="4.5" height="16" rx="1.5"/><rect x="9.5" y="4" width="8" height="16" rx="1.5"/></svg> چیدمان و شخصی‌سازی</h4>
+      <ul>
+        <li>۳ چیدمان سایدبار: دوتایی-راست، تکی-راست، دوتایی-چپ (قابل تغییر اندازه)</li>
+        <li>مقیاس فونت مستقل برای UI و دفترچه</li>
+        <li>کارت‌های سایدبار: نمای کلی، فازها، نشان‌ها، استک، داده، ذخیره‌سازی، دفترچه، راهنمای سریع، راهنمای توسعه‌دهنده</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 7 ================= -->
+<section id="s7">
+  <h2><span class="no">۷</span> دفترچه یادداشت Obsidian-Like</h2>
+  <p class="lead">زیرسیستم دوم اپ — یک دفترچه چندسندی مستقل از مراحل نقشه راه، با تجربه کاربری نزدیک به Obsidian:</p>
+
+  <div class="fgrid">
+    <div class="fcard">
+      <h4><svg class="ic" viewBox="0 0 24 24"><path d="M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/></svg> سازمان‌دهی دانش</h4>
+      <ul>
+        <li>یادداشت‌های نامحدود با عنوان مستقل</li>
+        <li>فولدر (Folders)، تگ (Tags)، دسته‌بندی (Categories) با مدیر ویژگی‌ها</li>
+        <li>مرورگر دوستونه: فهرست ویژگی‌ها + کارت‌های نوشته‌ها</li>
+        <li>مرتب‌سازی: آخرین به‌روزرسانی / عنوان / تاریخ ایجاد</li>
+        <li>جست‌وجوی سریع در عنوان، متن، تگ، فولدر و دسته (با کش WeakMap)</li>
+      </ul>
+    </div>
+    <div class="fcard">
+      <h4><svg class="ic" viewBox="0 0 24 24"><path d="M6 4h7a4 4 0 0 1 0 8H6zM6 12h8a4 4 0 0 1 0 8H6z"/></svg> ویرایشگر Markdown</h4>
+      <ul>
+        <li>نوار ابزار کامل: H1–H6، Bold، Italic، Bold-Italic، Strike، لیست‌ها، Checklist، Quote، لینک، جدول، خط جداکننده</li>
+        <li>افزودن رسانه (تصویر/ویدیو/صدا) با Paste کلیپ‌بورد یا انتخاب فایل</li>
+        <li>هایلایت سینتکس بیش از ۱۵ زبان (JS، TS، Python، PHP، Bash، SQL، Solidity، MATLAB و…)</li>
+        <li>پشتیبانی از کدبلوک، Callout، هایلایت متن، لینک‌های Obsidian-style (پیوست‌ها)</li>
+        <li>Undo/Redo تاریخچه‌دار + ادامه خودکار لیست‌ها + جهت خطوط LTR/RTL خودکار</li>
+      </ul>
+    </div>
+    <div class="fcard">
+      <h4><svg class="ic" viewBox="0 0 24 24"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg> حالت‌های نمایش</h4>
+      <ul>
+        <li>چرخه Edit / Read / Both (ویرایش + پیش‌نمایش زنده هم‌زمان)</li>
+        <li>Split View: دو یادداشت کنار هم با حالت‌های مستقل</li>
+        <li>هماهنگ‌سازی اسکرول بین ویرایشگر و پیش‌نمایش (Scroll Sync)</li>
+        <li>حالت Typewriter: اسکرول خودکار دنبال‌کننده متن</li>
+        <li>قابلیت تغییر اندازه پنل‌ها و نسبت تقسیم بدنه (ذخیره در state)</li>
+      </ul>
+    </div>
+    <div class="fcard">
+      <h4><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg> خروجی و اشتراک‌گذاری</h4>
+      <ul>
+        <li>دانلود تک‌یادداشت: Markdown یا ZIP (همراه پیوست‌ها)</li>
+        <li>اشتراک‌گذاری با Web Share API (فایل .md) یا کپی متن خواندنی</li>
+        <li>تکثیر یادداشت، حذف با تأیید، ساخت یادداشت در هر پنل</li>
+        <li>افزودن مستقیم یک فاز/مرحله نقشه راه به دفترچه (Add to Notebook)</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>پیوست‌ها (Attachments)</h3>
+  <ul>
+    <li><b>حالت ایده‌آل:</b> اتصال پوشه <code>attachments/</code> کنار فایل HTML با File System Access API (ذخیره واقعی روی دیسک)</li>
+    <li><b>Fallback:</b> ذخیره Blob در IndexedDB مرورگر + راهنمای خروجی ZIP برای انتقال</li>
+    <li>درج خودکار ارجاع <code>![[attachments/...]]</code> در Markdown و بازآرایی مسیرها در خروجی ZIP</li>
+  </ul>
+</section>
+
+<!-- ================= 8 ================= -->
+<section id="s8">
+  <h2><span class="no">۸</span> مدل داده و ذخیره‌سازی</h2>
+
+  <h3>ساختار شیء State</h3>
+  <div class="tbl-scroll">
+    <table>
+      <tr><th>فیلد</th><th>نوع</th><th>کاربرد</th></tr>
+      <tr><td><code>plan</code></td><td>Array&lt;Phase&gt;</td><td>فازها → مراحل → زیرمرحله‌ها (نرمال‌شده از PLAN_PARTS)</td></tr>
+      <tr><td><code>checks</code></td><td>Object</td><td>تیک زیرمرحله‌ها <code>{ subId: true }</code></td></tr>
+      <tr><td><code>notes</code></td><td>Object</td><td>یادداشت هر موجودیت با پیشوند <code>n:</code></td></tr>
+      <tr><td><code>marks</code></td><td>Object</td><td>نشان‌های <code>archived</code> و <code>review</code></td></tr>
+      <tr><td><code>nbNotes</code></td><td>Array&lt;Note&gt;</td><td>یادداشت‌های دفترچه: <code>{id,title,body,folderId,category,tags,createdAt,updatedAt}</code></td></tr>
+      <tr><td><code>nbFolders / nbTags / nbCategories</code></td><td>Array</td><td>ویژگی‌های مستقل دفترچه</td></tr>
+      <tr><td><code>open / openNotes / noteModes / noteDirections</code></td><td>Object</td><td>وضعیت باز/بسته و حالت نمایش اجزا</td></tr>
+      <tr><td><code>ui</code></td><td>Object</td><td>فیلترها، جست‌وجو، چیدمان سایدبار، مقیاس فونت، عرض‌ها، Split و…</td></tr>
+    </table>
+  </div>
+
+  <h3>لایه‌های ذخیره‌سازی (به‌ترتیب اولویت بازیابی)</h3>
+  <div class="flow">
+    <span class="box">۱ · فایل کناری answers-roadmap.json (File System Access)</span><span class="arr">→</span>
+    <span class="box">۲ · IndexedDB (بازیابی handle + پیوست‌ها)</span><span class="arr">→</span>
+    <span class="box">۳ · localStorage (ذخیره خودکار با debounce)</span><span class="arr">→</span>
+    <span class="box">۴ · حافظه موقت (fallback در iframe سندباکس)</span>
+  </div>
+  <ul>
+    <li>ذخیره خودکار با تأخیر ~۲۸۰ میلی‌ثانیه پس از هر تغییر (<code>save()</code> debounced + <code>saveNow()</code>)</li>
+    <li>بازیابی هوشمند: مقایسه <code>savedAt</code> بین فایل کناری و حافظه محلی و انتخاب نسخه جدیدتر</li>
+    <li>هشدار ظریف هنگام پر شدن/از دست رفتن دسترسی storage و اتصال مجدد فایل (<code>need-permission</code>)</li>
+    <li>پاکسازی کامل (clean-all) هم‌زمان state و فایل کناری را خالی می‌کند</li>
+  </ul>
+</section>
+
+<!-- ================= 9 ================= -->
+<section id="s9">
+  <h2><span class="no">۹</span> یافته‌ها و ناهنجاری‌ها (Findings)</h2>
+  <p class="lead">مواردی که در Audit شناسایی شد — هیچ‌کدام بحرانی یا مانع استفاده نیستند:</p>
+
+  <div class="callout c-danger">
+    <b class="hd">🔴 F1 — اسکریپت باقی‌مانده Cloudflare در انتهای فایل (خط ۹۴۰۳)</b>
+    آخرین تگ <code>&lt;script&gt;</code> فایل، یک اسکریپت challenge-platform کلادفلر است که یک iframe مخفی می‌سازد و
+    <code>/cdn-cgi/challenge-platform/scripts/jsd/main.js</code> را بارگذاری می‌کند. این قطعه اثر «ذخیره صفحه از پشت CDN کلادفلر» است
+    و در حالت آفلاین صرفاً یک درخواست ناموفق است؛ اما <b>بی‌فایده و ناخواسته</b> است و برای پاکی و امنیت ظاهری فایل بهتر است حذف شود.
+    <br><b>توصیه:</b> حذف کل تگ اسکریپت خط ۹۴۰۳ در نسخه بعدی خروجی.
+  </div>
+
+  <div class="callout c-warn">
+    <b class="hd">🟡 F2 — ناهماهنگی نسخه در نام فایل</b>
+    نام فایل <code>v1.0.2</code> است در حالی که <code>APP_VERSION = 1.3.0</code> و <code>CONTENT_VERSION = 2.0</code>.
+    <br><b>توصیه:</b> در خروجی‌های بعدی، نسخه فایل با APP_VERSION هم‌تراز شود (مثلاً <code>...-v1.3.0.html</code>) تا ردیابی نسخه‌ها ساده بماند.
+  </div>
+
+  <div class="callout c-info">
+    <b class="hd">🔵 F3 — ذخیره‌سازی در محیط sandbox</b>
+    خودِ اپ در کارت «محل ذخیره پاسخ‌ها» به این نکته اشاره کرده که در iframe سندباکس، localStorage ممکن است در دسترس نباشد.
+    این یک محدودیت محیط اجراست، نه باگ فایل؛ در مرورگر عادی کامل کار می‌کند.
+  </div>
+
+  <div class="callout c-info">
+    <b class="hd">🔵 F4 — حجم فایل و فونت توکار</b>
+    حدود نیمی از حجم فایل، فونت وزیر به‌صورت base64 است. این انتخاب درستی برای «تک‌فایلی کاملاً آفلاین» است؛
+    فقط در صورت نیاز به سبک‌سازی می‌توان نسخه subset فونت را جایگزین کرد. فعلاً توصیه به تغییر نیست.
+  </div>
+
+  <div class="callout c-ok">
+    <b class="hd">🟢 F5 — نکات مثبت قابل توجه (بدون اقدام)</b>
+    جداسازی کامل محتوا از موتور · نسخه‌بندی محتوا با بنر «محتوای جدید» بدون از دست رفتن تیک‌ها ·
+    نرمال‌سازی ارقام فارسی در جست‌وجو · سازگاری RTL/LTR در یادداشت‌ها · fallback چندلایه ذخیره‌سازی ·
+    توجه به امنیت (هیچ eval/ وابستگی خارجی وجود ندارد) · دسترس‌پذیری ARIA · میان‌برهای امن بدون تداخل با مرورگر.
+  </div>
+</section>
+
+<!-- ================= 10 ================= -->
+<section id="s10">
+  <h2><span class="no">۱۰</span> ارزیابی کیفی</h2>
+  <div class="score">
+    <div class="ring"><div class="in">۹۲٪</div></div>
+    <div>
+      <b>امتیاز کلی کیفیت فنی و محتوایی: عالی</b>
+      <div class="muted">معماری تمیز، بدون وابستگی، قابل نگهداری، با محتوای تخصصی واقع‌گرایانه و UX غنی. موارد بخش ۹ صرفاً صیقل نهایی‌اند.</div>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h3>نقاط قوت</h3>
+      <ul>
+        <li>تک‌فایلی واقعی: حتی فونت و آیکون‌ها هم توکارند</li>
+        <li>تفکیک «محتوا» از «موتور» — قابل توسعه بدون شکستن اپ</li>
+        <li>ذخیره‌سازی چندلایه با بازیابی هوشمند و فایل کناری JSON</li>
+        <li>دفترچه Obsidian-Like با Split View و Syntax Highlighting</li>
+        <li>محتوای نقشه راه درجه یک: ۷۴۸ زیرمرحله با نکات تجربی صنعت ایران</li>
+        <li>پیوست‌های کاربردی (ماتریس تداخل افزونه‌ها، SOP، Risk Register)</li>
+      </ul>
+    </div>
+    <div>
+      <h3>ریسک‌ها / محدودیت‌ها</h3>
+      <ul>
+        <li>ذخیره‌سازی به مرورگر/فایل محلی وابسته است (بدون همگام‌سازی ابری داخلی)</li>
+        <li>File System Access API فقط در Chrome/Edge کامل است (fallback دارد)</li>
+        <li>داده‌های حجیم (پیوست‌های IndexedDB) با پاک شدن داده مرورگر از بین می‌روند — خروجی ZIP/JSON دوره‌ای توصیه می‌شود</li>
+        <li>اسکریپت کلادفلر باقی‌مانده (قابل حذف)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 11 ================= -->
+<section id="s11">
+  <h2><span class="no">۱۱</span> جمع‌بندی و گام بعد</h2>
+  <p>
+    پروژه <b>«پک پلیمر»</b> اکنون یک «دفتر فرمان» کامل دارد: نقشه راهی ۱۳ فازی برای ساخت بازارگاه B2B + فروشگاه B2C
+    مواد اولیه پلیمری و سیلیکونی بر بستر WordPress/WooCommerce/Woodmart/Elementor/Dokan Pro، به‌همراه دفترچه یادداشت
+    چندسندی Markdown. ساختار داده، موتور رندر و لایه ذخیره‌سازی به‌خوبی مهندسی شده‌اند و فایل آماده بهره‌برداری روزمره است.
+  </p>
+  <div class="callout c-ok">
+    <b class="hd">✅ تأییدیه Audit</b>
+    درک کامل از پروژه حاصل شد. همه خروجی‌های بعدی اینجانب نیز <b>Single HTML File</b> و هم‌راستا با همین استاندارد
+    (فارسی، RTL، تم تیره، بدون وابستگی خارجی) تولید خواهند شد.
+  </div>
+  <p class="muted">
+    پیشنهاد گام بعدی (به انتخاب شما): ۱) پاک‌سازی اسکریپت کلادفلر و هم‌ترازسازی نسخه فایل · ۲) توسعه قابلیت جدید در موتور ·
+    ۳) افزودن فاز/مرحله تازه به نقشه راه · ۴) هر درخواست دیگری در همین راستا.
+  </p>
+</section>
+
+<footer>
+  گزارش Audit پروژه Pack Polymer · تولیدشده به‌صورت Single HTML · ۱۸ اکتبر ۲۰۲۶
+</footer>
+
+</div>
+</body>
+</html>
